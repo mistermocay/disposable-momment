@@ -3802,6 +3802,19 @@ footer{ background:var(--bg-deep); border-top:1px solid var(--line); padding:64p
   padding: 14px 16px;
   font: inherit;
   background: var(--card);
+  color: var(--ink);
+  caret-color: var(--accent);
+}
+
+.guest-form-field input::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+
+.guest-form-field input:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-wash);
 }
 
 .guest-upload-box {
@@ -3916,6 +3929,34 @@ footer{ background:var(--bg-deep); border-top:1px solid var(--line); padding:64p
 #guestUploadButton {
   width: 100%;
   margin-top: 20px;
+}
+
+.guest-upload-another-button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 13px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color .2s ease,
+    background .2s ease,
+    transform .2s ease;
+}
+
+.guest-upload-another-button:hover {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  transform: translateY(-1px);
+}
+
+.guest-upload-another-button:active {
+  transform: translateY(0);
 }
 
 .guest-upload-status {
@@ -5667,6 +5708,14 @@ body.live-view-active { overflow: hidden !important; background: var(--live-bg) 
         Upload Photo
       </button>
 
+      <button
+        id="guestUploadAnotherButton"
+        type="button"
+        class="guest-upload-another-button"
+        style="display:none;"
+      >
+        + Upload Another Photo
+      </button>
 
       <p
         id="guestUploadStatus"
@@ -10148,6 +10197,11 @@ const guestUploadButton =
     "guestUploadButton"
   );
 
+const guestUploadAnotherButton =
+  document.getElementById(
+    "guestUploadAnotherButton"
+  );
+
 const guestUploadStatus =
   document.getElementById(
     "guestUploadStatus"
@@ -13356,6 +13410,14 @@ guestUploadStatus.textContent =
 button.textContent =
   "Photo Uploaded ✓";
 
+button.disabled =
+  true;
+
+if (guestUploadAnotherButton) {
+  guestUploadAnotherButton.style.display =
+    "block";
+}
+
 updateGuestUploadLock(
   "Upload complete!"
 );
@@ -13872,6 +13934,58 @@ document.addEventListener(
     if (event.key === "ArrowRight") {
       showNextPhoto();
     }
+
+  }
+);
+
+/* ==================================================
+   GUEST UPLOAD ANOTHER PHOTO
+   ================================================== */
+
+guestUploadAnotherButton?.addEventListener(
+  "click",
+  function() {
+
+    selectedGuestPhoto =
+      null;
+
+    if (guestPhotoInput) {
+      guestPhotoInput.value = "";
+    }
+
+    if (guestCameraInput) {
+      guestCameraInput.value = "";
+    }
+
+    if (guestPreviewImage) {
+      guestPreviewImage.src = "";
+    }
+
+    if (guestPhotoPreview) {
+      guestPhotoPreview.style.display =
+        "none";
+    }
+
+    if (guestPhotoName) {
+      guestPhotoName.textContent =
+        "No photo selected.";
+    }
+
+    if (guestUploadStatus) {
+      guestUploadStatus.textContent =
+        "";
+    }
+
+    if (guestUploadButton) {
+      guestUploadButton.disabled =
+        false;
+
+      guestUploadButton.textContent =
+        "Upload Photo";
+    }
+
+    guestUploadAnotherButton.style.display =
+      "none";
 
   }
 );
