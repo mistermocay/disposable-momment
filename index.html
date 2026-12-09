@@ -4538,6 +4538,27 @@ body.guest-uploading {
 }
 #liveView.is-visible { display: block; }
 body.live-view-active { overflow: hidden !important; background: var(--live-bg) !important; }
+.audience-view { --audience-bg:#f4f1ea; --audience-ink:#171512; position:fixed; inset:0; z-index:999998; display:none; overflow:auto; background:var(--audience-bg); color:var(--audience-ink); }
+.audience-view.is-visible { display:block; }
+body.audience-view-active { overflow:hidden !important; }
+.audience-shell { min-height:100vh; box-sizing:border-box; padding:28px clamp(18px,5vw,72px) 48px; }
+.audience-header { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; max-width:1180px; margin:0 auto 28px; padding-bottom:18px; border-bottom:1px solid rgba(23,21,18,.12); }
+.audience-brand { font-family:"DM Mono",monospace; font-size:10px; letter-spacing:.18em; color:var(--accent); }
+.audience-event-name { margin:7px 0 0; font-family:"Playfair Display",serif; font-size:clamp(30px,5vw,58px); line-height:.95; letter-spacing:-.045em; font-weight:500; }
+.audience-count { flex:0 0 auto; font-family:"DM Mono",monospace; font-size:10px; letter-spacing:.12em; color:#777166; }
+.audience-grid { max-width:1180px; margin:0 auto; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.audience-photo { position:relative; display:block; aspect-ratio:1/1.18; border:0; border-radius:4px; padding:0; overflow:hidden; background:#ded9ce; cursor:zoom-in; box-shadow:0 8px 22px rgba(23,21,18,.08); }
+.audience-photo img { width:100%; height:100%; display:block; object-fit:cover; transition:transform .35s ease; }
+.audience-photo:hover img { transform:scale(1.025); }
+.audience-empty { max-width:1180px; margin:80px auto 0; text-align:center; color:#777166; }
+.audience-empty strong { display:block; color:var(--audience-ink); font-family:"Playfair Display",serif; font-size:32px; font-weight:500; margin-bottom:8px; }
+.audience-lightbox { position:fixed; inset:0; z-index:1000000; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(10,9,8,.92); }
+.audience-lightbox.is-open { display:flex; }
+.audience-lightbox-image { max-width:min(82vw,1100px); max-height:78vh; object-fit:contain; border-radius:3px; box-shadow:0 28px 80px rgba(0,0,0,.45); }
+.audience-lightbox-close { position:absolute; top:20px; right:20px; width:42px; height:42px; border:1px solid rgba(255,255,255,.18); border-radius:50%; background:rgba(255,255,255,.08); color:#fff; cursor:pointer; font-size:24px; line-height:1; }
+.audience-lightbox-download { position:absolute; left:50%; bottom:24px; transform:translateX(-50%); min-width:160px; height:44px; border:0; border-radius:999px; background:#fff; color:#171512; font-family:"DM Mono",monospace; font-size:10px; letter-spacing:.08em; cursor:pointer; }
+@media (max-width:900px) { .audience-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width:620px) { .audience-shell { padding:20px 12px 32px; } .audience-header { align-items:flex-start; margin-bottom:16px; } .audience-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .audience-photo { aspect-ratio:1/1.14; } .audience-lightbox { padding:12px; } .audience-lightbox-image { max-width:96vw; max-height:76vh; } }
 .live-view-shell { position: relative; z-index: 3; width: 100%; height: 100%; min-height: 100vh; display: flex; flex-direction: column; box-sizing: border-box; padding: clamp(20px,3vw,46px) clamp(20px,4vw,64px) clamp(16px,2.5vw,34px); }
 .live-view-noise { position:absolute; inset:-50%; z-index:1; pointer-events:none; opacity:.055; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E"); transform:rotate(.001deg); }
 .live-view-vignette { position:absolute; inset:0; z-index:2; pointer-events:none; background:radial-gradient(circle at 50% 46%,transparent 0 38%,rgba(0,0,0,.18) 72%,rgba(0,0,0,.68) 100%),linear-gradient(180deg,rgba(0,0,0,.30),transparent 18%,transparent 82%,rgba(0,0,0,.38)); }
@@ -5780,6 +5801,28 @@ body.live-view-active { overflow: hidden !important; background: var(--live-bg) 
     </footer>
   </div>
 </section>
+
+<!-- ==================================================
+     AUDIENCE PHOTO GALLERY
+     ================================================== -->
+<section id="audienceView" class="audience-view" aria-hidden="true">
+  <div class="audience-shell">
+    <header class="audience-header">
+      <div>
+        <div class="audience-brand">LUMA / SHARED ALBUM</div>
+        <h1 id="audienceEventName" class="audience-event-name">Event Memories</h1>
+      </div>
+      <div id="audiencePhotoCount" class="audience-count">0 PHOTOS</div>
+    </header>
+    <main id="audiencePhotoGrid" class="audience-grid"></main>
+  </div>
+</section>
+
+<div id="audienceLightbox" class="audience-lightbox" aria-hidden="true">
+  <button id="audienceLightboxClose" class="audience-lightbox-close" type="button" aria-label="Close photo">&times;</button>
+  <img id="audienceLightboxImage" class="audience-lightbox-image" src="" alt="">
+  <button id="audienceLightboxDownload" class="audience-lightbox-download" type="button">DOWNLOAD PHOTO</button>
+</div>
 
 <!-- ==================================================
      CREATE EVENT MODAL
@@ -7035,6 +7078,67 @@ body.live-view-active { overflow: hidden !important; background: var(--live-bg) 
         </div>
 
       </div>
+                <!-- AUDIENCE GALLERY -->
+          <div class="management-access-box">
+
+            <div class="management-access-heading">
+
+              <span class="management-access-kicker">
+                AUDIENCE GALLERY
+              </span>
+
+              <strong>Let guests save shared memories</strong>
+
+              <p>
+                Audience members can view and download photos, but cannot delete or manage them.
+              </p>
+
+            </div>
+
+            <div class="management-dashboard-qr-wrapper">
+
+              <div
+                id="dashboardAudienceQRCode"
+                class="management-dashboard-qr"
+              ></div>
+
+              <span>
+                Scan to open the Audience Gallery
+              </span>
+
+            </div>
+
+            <div class="management-link-field">
+
+              <label>
+                Audience Gallery Link
+              </label>
+
+              <div class="management-link-row">
+
+                <input
+                  id="dashboardAudienceLink"
+                  type="text"
+                  readonly
+                >
+
+                <button
+                  type="button"
+                  id="copyDashboardAudienceLink"
+                  class="management-copy-btn"
+                >
+                  Copy
+                </button>
+
+              </div>
+
+              <small
+                id="copyDashboardAudienceMessage"
+              ></small>
+
+            </div>
+
+          </div>
                 <!-- LIVE / REVEAL -->
           <div class="management-access-box">
 
@@ -10510,6 +10614,14 @@ const copyDashboardRevealMessage =
   document.getElementById(
     "copyDashboardRevealMessage"
   );
+const dashboardAudienceQRCode =
+  document.getElementById("dashboardAudienceQRCode");
+const dashboardAudienceLink =
+  document.getElementById("dashboardAudienceLink");
+const copyDashboardAudienceLink =
+  document.getElementById("copyDashboardAudienceLink");
+const copyDashboardAudienceMessage =
+  document.getElementById("copyDashboardAudienceMessage");
 
 /* ==================================================
    FORMATTERS
@@ -11708,6 +11820,8 @@ try {
  */
 const revealUrl =
   `${window.location.origin}${window.location.pathname}?event=${encodeURIComponent(eventId)}&view=live`;
+const audienceUrl =
+  `${window.location.origin}${window.location.pathname}?event=${encodeURIComponent(eventId)}&view=gallery`;
 
 
 /*
@@ -11734,6 +11848,25 @@ new QRCode(
       QRCode.CorrectLevel.H
   }
 );
+
+if (dashboardAudienceLink) {
+  dashboardAudienceLink.value = audienceUrl;
+}
+
+if (dashboardAudienceQRCode && typeof QRCode !== "undefined") {
+  dashboardAudienceQRCode.innerHTML = "";
+  new QRCode(
+    dashboardAudienceQRCode,
+    {
+      text: audienceUrl,
+      width: 166,
+      height: 166,
+      colorDark: "#111111",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.H
+    }
+  );
+}
 
     /*
      * Set Guest Link
@@ -12713,6 +12846,200 @@ async function handleLiveViewAccess(eventId) {
 }
 
 /* ==================================================
+   AUDIENCE PHOTO GALLERY
+   ================================================== */
+
+const audienceView =
+  document.getElementById("audienceView");
+const audienceEventName =
+  document.getElementById("audienceEventName");
+const audiencePhotoCount =
+  document.getElementById("audiencePhotoCount");
+const audiencePhotoGrid =
+  document.getElementById("audiencePhotoGrid");
+const audienceLightbox =
+  document.getElementById("audienceLightbox");
+const audienceLightboxImage =
+  document.getElementById("audienceLightboxImage");
+const audienceLightboxClose =
+  document.getElementById("audienceLightboxClose");
+const audienceLightboxDownload =
+  document.getElementById("audienceLightboxDownload");
+
+let audiencePhotos = [];
+let audienceSelectedPhoto = null;
+let audienceUnsubscribe = null;
+
+function closeAudienceLightbox() {
+  if (!audienceLightbox) return;
+  audienceLightbox.classList.remove("is-open");
+  audienceLightbox.setAttribute("aria-hidden", "true");
+  audienceLightboxImage.src = "";
+  audienceSelectedPhoto = null;
+  document.body.style.overflow = "";
+}
+
+function openAudienceLightbox(photo) {
+  if (!photo || !audienceLightbox) return;
+  audienceSelectedPhoto = photo;
+  audienceLightboxImage.src = photo.imageUrl || "";
+  audienceLightboxImage.alt =
+    `Photo uploaded by ${photo.guestName || "Anonymous"}`;
+  audienceLightbox.classList.add("is-open");
+  audienceLightbox.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
+
+async function downloadAudiencePhoto(photo) {
+  if (!photo?.imageUrl) return;
+
+  try {
+    const response = await fetch(photo.imageUrl);
+    if (!response.ok) throw new Error("Photo download failed.");
+    const blob = await response.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = `luma-${photo.id || "photo"}.jpg`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+  } catch (error) {
+    console.error("Audience photo download failed:", error);
+    window.open(photo.imageUrl, "_blank", "noopener");
+  }
+}
+
+function renderAudienceGallery(photos) {
+  if (!audiencePhotoGrid) return;
+  audiencePhotos = Array.isArray(photos) ? photos : [];
+  const count = audiencePhotos.length;
+
+  if (audiencePhotoCount) {
+    audiencePhotoCount.textContent =
+      `${count} ${count === 1 ? "PHOTO" : "PHOTOS"}`;
+  }
+
+  if (!count) {
+    audiencePhotoGrid.innerHTML = `
+      <div class="audience-empty" style="grid-column:1/-1">
+        <strong>Memories are arriving</strong>
+        Photos captured for this event will appear here.
+      </div>
+    `;
+    return;
+  }
+
+  audiencePhotoGrid.innerHTML = "";
+  audiencePhotos.forEach(function(photo) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "audience-photo";
+    button.setAttribute(
+      "aria-label",
+      `Open photo by ${photo.guestName || "Anonymous"}`
+    );
+
+    const image = document.createElement("img");
+    image.src = photo.imageUrl || "";
+    image.alt = `Photo uploaded by ${photo.guestName || "Anonymous"}`;
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.onerror = function() { button.remove(); };
+    button.appendChild(image);
+    button.addEventListener("click", function() {
+      openAudienceLightbox(photo);
+    });
+    audiencePhotoGrid.appendChild(button);
+  });
+}
+
+async function handleAudienceGalleryAccess(eventId) {
+  if (!eventId || !audienceView) return;
+
+  document.querySelector("header")?.style.setProperty("display", "none");
+  document.querySelector("main")?.style.setProperty("display", "none");
+  document.querySelector("footer")?.style.setProperty("display", "none");
+  audienceView.classList.add("is-visible");
+  audienceView.setAttribute("aria-hidden", "false");
+  document.body.classList.add("audience-view-active");
+
+  try {
+    if (!auth.currentUser) await signInAnonymously(auth);
+
+    const eventSnap = await getDoc(doc(db, "events", eventId));
+    if (!eventSnap.exists()) throw new Error("This event could not be found.");
+    const eventData = eventSnap.data();
+    if (audienceEventName) {
+      audienceEventName.textContent =
+        eventData.eventName || "Event Memories";
+    }
+
+    if (audienceUnsubscribe) {
+      audienceUnsubscribe();
+      audienceUnsubscribe = null;
+    }
+
+    const photosQuery = query(
+      collection(db, "photos"),
+      where("eventId", "==", eventId)
+    );
+
+    audienceUnsubscribe = onSnapshot(
+      photosQuery,
+      function(snapshot) {
+        const incoming = [];
+        snapshot.forEach(function(docSnap) {
+          const data = docSnap.data();
+          if (data.status === "active" && data.imageUrl) {
+            incoming.push({ id: docSnap.id, ...data });
+          }
+        });
+        incoming.sort(function(a, b) {
+          const aTime = getLivePhotoMillis(a.createdAt);
+          const bTime = getLivePhotoMillis(b.createdAt);
+          return bTime - aTime;
+        });
+        renderAudienceGallery(incoming);
+      },
+      function(error) {
+        console.error("Audience gallery listener error:", error);
+        if (audiencePhotoGrid) {
+          audiencePhotoGrid.innerHTML = `
+            <div class="audience-empty" style="grid-column:1/-1">
+              <strong>Unable to load photos</strong>
+              Please refresh this page and try again.
+            </div>
+          `;
+        }
+      }
+    );
+  } catch (error) {
+    console.error("Audience gallery access error:", error);
+    document.querySelector("header")?.style.removeProperty("display");
+    document.querySelector("main")?.style.removeProperty("display");
+    document.querySelector("footer")?.style.removeProperty("display");
+    audienceView.classList.remove("is-visible");
+    document.body.classList.remove("audience-view-active");
+    alert(error.message || "Unable to open the Audience Gallery.");
+  }
+}
+
+audienceLightboxClose?.addEventListener("click", closeAudienceLightbox);
+audienceLightbox?.addEventListener("click", function(event) {
+  if (event.target === audienceLightbox) closeAudienceLightbox();
+});
+audienceLightboxDownload?.addEventListener("click", function() {
+  downloadAudiencePhoto(audienceSelectedPhoto);
+});
+document.addEventListener("keydown", function(event) {
+  if (event.key === "Escape" && audienceLightbox?.classList.contains("is-open")) {
+    closeAudienceLightbox();
+  }
+});
+
+/* ==================================================
    GUEST EVENT ACCESS
    ================================================== */
 
@@ -12736,6 +13063,11 @@ async function handleGuestEventAccess() {
   // Public live / reveal display mode
   if (viewMode === "live") {
     await handleLiveViewAccess(eventId);
+    return;
+  }
+
+  if (viewMode === "gallery") {
+    await handleAudienceGalleryAccess(eventId);
     return;
   }
 
@@ -13203,6 +13535,29 @@ copyDashboardRevealLink?.addEventListener(
 
     }
 
+  }
+);
+/* ==================================================
+   COPY DASHBOARD AUDIENCE GALLERY LINK
+   ================================================== */
+
+copyDashboardAudienceLink?.addEventListener(
+  "click",
+  async function() {
+    try {
+      await navigator.clipboard.writeText(dashboardAudienceLink.value);
+      copyDashboardAudienceLink.textContent = "Copied!";
+      copyDashboardAudienceMessage.textContent = "Audience gallery link copied.";
+      setTimeout(function() {
+        copyDashboardAudienceLink.textContent = "Copy";
+        copyDashboardAudienceMessage.textContent = "";
+      }, 2000);
+    } catch (error) {
+      console.error("Dashboard audience gallery copy failed:", error);
+      dashboardAudienceLink.select();
+      document.execCommand("copy");
+      copyDashboardAudienceLink.textContent = "Copied!";
+    }
   }
 );
 /* ==================================================
